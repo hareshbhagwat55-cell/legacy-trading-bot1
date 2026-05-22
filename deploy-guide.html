@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Trading Bot — Deployment Guide</title>
+<style>
+  :root {
+    --gold: #D4A843;
+    --gold-light: #F0D080;
+    --gold-dark: #B8860B;
+    --bg: #0a0a0f;
+    --card-bg: #13131a;
+    --text: #e8e0d0;
+    --text-dim: #908070;
+    --accent: #2a2a35;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  /* Cover */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a1a0f 50%, #0a0a0f 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at center, rgba(212,168,67,0.05) 0%, transparent 60%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .cover h1 {
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(212,168,67,0.3);
+    position: relative;
+    z-index: 1;
+  }
+  .cover .subtitle {
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--gold-light);
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .cover .shield {
+    width: 80px; height: 80px;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .cover .info-box {
+    background: var(--card-bg);
+    border: 1px solid var(--gold-dark);
+    border-radius: 12px;
+    padding: 20px 32px;
+    margin-top: 32px;
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+  }
+  .cover .info-box code {
+    color: var(--gold);
+    font-size: 1.1rem;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    animation: bounce 2s ease-in-out infinite;
+    z-index: 1;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+  }
+
+  /* Content */
+  .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+
+  /* Section */
+  .section {
+    background: var(--card-bg);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    break-inside: avoid;
+  }
+  .section h2 {
+    color: var(--gold);
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section h2 .step-num {
+    background: var(--gold);
+    color: #000;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+  .section h3 {
+    color: var(--gold-light);
+    font-size: 1.1rem;
+    margin: 20px 0 10px 0;
+  }
+  .section p, .section li {
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .section ul, .section ol {
+    padding-left: 20px;
+    margin: 12px 0;
+  }
+  .section li { margin-bottom: 6px; }
+
+  /* Code blocks */
+  code {
+    background: #1a1a24;
+    color: var(--gold-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #0d0d14;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    color: var(--text);
+  }
+
+  /* Tip boxes */
+  .tip {
+    background: rgba(212,168,67,0.08);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  .tip strong { color: var(--gold-light); }
+
+  .warning-box {
+    background: rgba(251,191,36,0.08);
+    border-left: 4px solid var(--warning);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+
+  .success-box {
+    background: rgba(74,222,128,0.08);
+    border-left: 4px solid var(--success);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+
+  /* Command table */
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.9rem;
+  }
+  .cmd-table th {
+    text-align: left;
+    color: var(--gold);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--gold-dark);
+    font-weight: 600;
+  }
+  .cmd-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--accent);
+  }
+  .cmd-table tr:last-child td { border-bottom: none; }
+  .cmd-table .cmd { color: var(--gold-light); font-family: monospace; white-space: nowrap; }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    margin: 8px 4px;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(212,168,67,0.3);
+  }
+  .btn-secondary {
+    background: var(--accent);
+    color: var(--text);
+  }
+  .btn-secondary:hover {
+    background: #3a3a45;
+    box-shadow: 0 4px 16px rgba(42,42,53,0.4);
+  }
+
+  /* Print styles */
+  @page { size: A4; margin: 20mm; }
+  @media print {
+    body { background: #fff; color: #000; }
+    .cover { min-height: 100vh; background: #fff !important; }
+    .cover h1 { color: #B8860B; }
+    .cover .subtitle { color: #8B6914; }
+    .section { background: #fff; border-color: #ccc; break-inside: avoid; }
+    .section h2 { color: #B8860B; }
+    code { background: #f0f0f0; color: #333; }
+    pre { background: #f8f8f8; border-color: #ddd; }
+    .tip { background: #fff8e0; border-left-color: #B8860B; }
+    .warning-box { background: #fffde0; }
+    .success-box { background: #f0fff0; }
+    .cmd-table th { color: #B8860B; border-bottom-color: #B8860B; }
+    .cmd-table .cmd { color: #8B6914; }
+    .btn { display: none; }
+    .no-print { display: none; }
+    .scroll-hint { display: none; }
+    .cover::before { display: none; }
+    .cover .shield { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .section { padding: 20px 16px; }
+    .cover { padding: 20px 16px; }
+    pre { font-size: 0.8rem; padding: 12px; }
+    .cmd-table { font-size: 0.8rem; }
+    .cmd-table .cmd { font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="shield">
+    <svg viewBox="0 0 100 100" fill="none">
+      <path d="M50 5 L90 25 L90 55 C90 75 70 90 50 95 C30 90 10 75 10 55 L10 25 Z" fill="url(#goldGrad)" stroke="#D4A843" stroke-width="2"/>
+      <text x="50" y="55" text-anchor="middle" fill="#000" font-size="28" font-weight="bold" font-family="serif">L</text>
+      <text x="56" y="55" text-anchor="middle" fill="#000" font-size="24" font-weight="bold" font-family="serif">T</text>
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F0D080"/>
+          <stop offset="50%" stop-color="#D4A843"/>
+          <stop offset="100%" stop-color="#B8860B"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+  <h1>⚡ ONE-CLICK DEPLOY</h1>
+  <p class="subtitle">Legacy Trading — Fully Autonomous Bot</p>
+  <div class="info-box">
+    <code>🚀 Deploy on Railway for FREE in ~10 minutes</code>
+  </div>
+  <p style="margin-top:16px;color:var(--text-dim);position:relative;z-index:1;font-size:0.95rem;">
+    No coding required • No server setup • Runs 24/7
+  </p>
+  <div class="scroll-hint">↓ Scroll for instructions ↓</div>
+</div>
+
+<div class="container">
+
+<!-- SECTION 1: WHAT THIS BOT DOES -->
+<div class="section">
+  <h2><span class="step-num">★</span> What This Bot Does Automatically</h2>
+  <p>This bot runs <strong>completely autonomously</strong> — you just fund it and get results.</p>
+
+  <div class="success-box">
+    <strong>✅ Fully Automatic (No Daily Work Needed)</strong>
+  </div>
+
+  <h3>🤖 Daily Auto-Posts</h3>
+  <ul>
+    <li>🌅 <strong>08:00</strong> — Morning market outlook (weekdays)</li>
+    <li>💡 <strong>12:00</strong> — Pro trading tips (daily)</li>
+    <li>📊 <strong>18:00</strong> — Evening market wrap-up (weekdays)</li>
+    <li>🎯 <strong>10:00</strong> — Weekend trading prep (weekends)</li>
+    <li>📊 <strong>22:00</strong> — Daily performance report sent to YOU</li>
+  </ul>
+
+  <h3>🔄 Auto Member Screening</h3>
+  <ul>
+    <li>New members get automatic welcome DM with qualification questions</li>
+    <li>Bot asks: Platform, Experience, Balance, Trading Style</li>
+    <li>Calculates lead score (0-100) automatically</li>
+    <li>🟡 <strong>VIP Alert:</strong> If a member has $5k+ balance, you get INSTANT notification</li>
+  </ul>
+
+  <h3>🎯 Auto Cross-Promotion Suggestions</h3>
+  <ul>
+    <li>Bot has a database of <strong>50+ trading channels</strong> pre-loaded</li>
+    <li>Run <code>/suggest</code> → bot shows top channels to partner with</li>
+    <li>Bot generates a <strong>custom outreach message</strong> for each channel</li>
+    <li>You copy-paste the message to the channel admin</li>
+    <li>Bot tracks all deals, posts, and member gains</li>
+  </ul>
+
+  <h3>💰 Auto Budget Tracking</h3>
+  <ul>
+    <li>You tell the bot: <code>/deposit 50</code> → "I'm putting $50 in today"</li>
+    <li>Bot tracks spending: <code>/spend 20 Channel Name</code></li>
+    <li>Shows remaining budget, ROI, cost per member</li>
+    <li>Tracks 7-day history</li>
+  </ul>
+
+  <h3>📱 Referral System</h3>
+  <ul>
+    <li>Every member gets a unique referral link via <code>/referral</code></li>
+    <li>Referral tracking works automatically via <code>/start ref_USERID</code></li>
+    <li>You can see top referrers leaderboard</li>
+  </ul>
+</div>
+
+<!-- SECTION 2: PREREQUISITES -->
+<div class="section">
+  <h2><span class="step-num">1</span> Prerequisites (5 min)</h2>
+  <p>You need <strong>3 things</strong> before deploying:</p>
+
+  <h3>📱 1. Get a Bot Token from @BotFather</h3>
+  <ol>
+    <li>Open Telegram and search for <strong>@BotFather</strong></li>
+    <li>Send: <code>/newbot</code></li>
+    <li>Name: <code>Legacy Trading Bot</code></li>
+    <li>Username: <code>legacy_trading_bot</code> (or similar — must end in "bot")</li>
+    <li>BotFather will give you a <strong>token</strong> — copy it!</li>
+  </ol>
+  <div class="tip">
+    💡 <strong>Tip:</strong> The token looks like: <code>123456789:ABCdefGHIjklmNOPqrstUVwxyz</code>
+  </div>
+
+  <h3>🆔 2. Get Your Telegram User ID</h3>
+  <ol>
+    <li>Search for <strong>@userinfobot</strong> on Telegram</li>
+    <li>Send: <code>/start</code></li>
+    <li>Copy your <strong>ID number</strong> (e.g., <code>123456789</code>)</li>
+  </ol>
+
+  <h3>🔗 3. (Optional) Get Your Quotex Affiliate Link</h3>
+  <ol>
+    <li>Log into your Quotex affiliate dashboard</li>
+    <li>Copy your referral/affiliate link</li>
+    <li>It looks like: <code>https://quotex.io/register/YOUR_ID</code></li>
+  </ol>
+
+  <div class="success-box">
+    <strong>✅ You now have everything you need.</strong> Proceed to Step 2.
+  </div>
+</div>
+
+<!-- SECTION 3: ONE-CLICK DEPLOY ON RAILWAY -->
+<div class="section">
+  <h2><span class="step-num">2</span> One-Click Deploy on Railway (FREE)</h2>
+  <p>Railway offers a <strong>free tier</strong> with $5-20 credits monthly — enough to run this bot 24/7.</p>
+
+  <div class="tip">
+    💡 <strong>Why Railway?</strong> It never sleeps (unlike Render free tier), has a simple web dashboard, and connects directly to GitHub.
+  </div>
+
+  <h3>Step-by-Step:</h3>
+
+  <ol>
+    <li><strong>Create a GitHub account</strong> if you don't have one: <a href="https://github.com/signup" style="color:#D4A843;" target="_blank">github.com/signup</a></li>
+    <li style="margin-top:12px;"><strong>Create a new repository</strong> (private):
+      <pre><code>Repository name: legacy-trading-bot
+Keep it private ✅
+Click "Create repository"</code></pre>
+    </li>
+    <li style="margin-top:12px;"><strong>Upload the bot files</strong> to GitHub:
+      <pre><code>Option A: Drag & drop all files from the bot folder
+Option B: Use git commands:
+  git init
+  git add .
+  git commit -m "Initial commit"
+  git branch -M main
+  git remote add origin https://github.com/YOUR_USERNAME/legacy-trading-bot.git
+  git push -u origin main</code></pre>
+    </li>
+    <li style="margin-top:12px;"><strong>Go to Railway:</strong> <a href="https://railway.app" style="color:#D4A843;" target="_blank">railway.app</a>
+      <ul>
+        <li>Sign up with GitHub (free — no credit card required initially)</li>
+        <li>Click <strong>"New Project"</strong> → <strong>"Deploy from GitHub repo"</strong></li>
+        <li>Select your <code>legacy-trading-bot</code> repository</li>
+        <li>Railway will auto-detect the Python project and deploy!</li>
+      </ul>
+    </li>
+    <li style="margin-top:12px;"><strong>Set Environment Variables</strong> (this is how you configure the bot):
+      <pre><code>In Railway dashboard → your project → "Variables" tab:
+
+Add these 3 variables:
+  BOT_TOKEN = your_token_from_botfather
+  ADMIN_USER_ID = your_user_id_number
+  QUOTEX_AFFILIATE_LINK = your_quotex_affiliate_link
+
+(Optional but recommended:)
+  CHANNEL_USERNAME = @LegacyTrading
+  TIMEZONE = Asia/Kolkata</code></pre>
+    </li>
+    <li style="margin-top:12px;"><strong>Redeploy</strong> — Railway will auto-restart with the new variables</li>
+  </ol>
+
+  <div class="success-box">
+    <strong>🎉 YOUR BOT IS NOW LIVE!</strong> Send <code>/start</code> to your bot on Telegram.
+  </div>
+
+  <div class="warning-box">
+    ⚠️ <strong>Important:</strong> On Railway free tier, you get $5-20/month in credits. This bot uses very little resources (~$2-3/month), so you'll have plenty of credits. No credit card required to start.
+  </div>
+</div>
+
+<!-- SECTION 4: SETUP IN TELEGRAM -->
+<div class="section">
+  <h2><span class="step-num">3</span> Setup in Telegram</h2>
+
+  <h3>🔧 Make Your Channel Discoverable</h3>
+  <ol>
+    <li>Open your Telegram channel → Channel Info → Edit</li>
+    <li>Set a <strong>public username</strong> (e.g., <code>@LegacyTrading</code>)</li>
+    <li>Add the bot as an <strong>administrator</strong> with "Post Messages" permission</li>
+    <li>Update <code>CHANNEL_USERNAME</code> in Railway variables</li>
+  </ol>
+
+  <h3>🤖 Test the Bot</h3>
+  <p>Open Telegram and talk to your bot (<code>@legacy_trading_bot</code>):</p>
+  <ul>
+    <li>Send <code>/start</code> → You should get the welcome message</li>
+    <li>Send <code>/help</code> → See all commands</li>
+    <li>Send <code>/stats</code> → See analytics (empty for now)</li>
+  </ul>
+
+  <div class="tip">
+    💡 If the bot doesn't respond, check Railway logs for errors. The most common issue is a wrong <code>BOT_TOKEN</code> or <code>ADMIN_USER_ID</code>.
+  </div>
+</div>
+
+<!-- SECTION 5: DAILY WORKFLOW -->
+<div class="section">
+  <h2><span class="step-num">4</span> Your Daily Workflow (2 Minutes/Day)</h2>
+  <p>This is all you need to do each day. The bot handles everything else:</p>
+
+  <table class="cmd-table">
+    <tr><th>Time</th><th>What You Do</th><th>Command</th></tr>
+    <tr>
+      <td>🌅 Morning</td>
+      <td>Deposit daily budget</td>
+      <td><span class="cmd">/deposit 50</span></td>
+    </tr>
+    <tr>
+      <td>🎯 Anytime</td>
+      <td>Log any ad spend</td>
+      <td><span class="cmd">/spend 20 ChannelName</span></td>
+    </tr>
+    <tr>
+      <td>🔍 Weekly</td>
+      <td>Get new channel suggestions</td>
+      <td><span class="cmd">/suggest</span></td>
+    </tr>
+    <tr>
+      <td>📊 Anytime</td>
+      <td>Check your stats</td>
+      <td><span class="cmd">/stats</span></td>
+    </tr>
+    <tr>
+      <td>💰 Anytime</td>
+      <td>Check budget remaining</td>
+      <td><span class="cmd">/budget</span></td>
+    </tr>
+    <tr>
+      <td>⭐ Anytime</td>
+      <td>See top qualified leads</td>
+      <td><span class="cmd">/leads</span></td>
+    </tr>
+    <tr>
+      <td>🟡 Anytime</td>
+      <td>See VIP members ($5k+)</td>
+      <td><span class="cmd">/vipleads</span></td>
+    </tr>
+  </table>
+
+  <div class="success-box">
+    <strong>That's it!</strong> 2 minutes per day + the bot handles the rest automatically.
+  </div>
+</div>
+
+<!-- SECTION 6: ALL COMMANDS REFERENCE -->
+<div class="section">
+  <h2><span class="step-num">★</span> Complete Command Reference</h2>
+
+  <h3>💰 Budget Management</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/deposit 50</td><td>Log a $50 daily budget deposit</td></tr>
+    <tr><td class="cmd">/budget</td><td>View current budget, spending, 7-day history</td></tr>
+    <tr><td class="cmd">/spend 20 Channel</td><td>Log $20 spent on a channel/ad</td></tr>
+  </table>
+
+  <h3>🎯 Cross-Promotion</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/suggest</td><td>Get trading channel suggestions + outreach templates</td></tr>
+    <tr><td class="cmd">/deals</td><td>View all cross-promotion deals</td></tr>
+    <tr><td class="cmd">/deal accept Name</td><td>Mark a deal as accepted</td></tr>
+    <tr><td class="cmd">/deal reject Name</td><td>Mark a deal as rejected</td></tr>
+    <tr><td class="cmd">/deal pending Name</td><td>Mark as waiting for response</td></tr>
+    <tr><td class="cmd">/deal post Name</td><td>Log a successful post exchange</td></tr>
+  </table>
+
+  <h3>📊 Campaigns</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/campaigns</td><td>View all campaigns with performance</td></tr>
+    <tr><td class="cmd">/campaign create "Name" 300 100</td><td>Create campaign ($300 budget, 100 target)</td></tr>
+    <tr><td class="cmd">/campaign end "Name"</td><td>End a campaign</td></tr>
+    <tr><td class="cmd">/campaign stats "Name"</td><td>Detailed campaign analytics</td></tr>
+  </table>
+
+  <h3>👥 Member Analytics</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/stats</td><td>Full analytics dashboard</td></tr>
+    <tr><td class="cmd">/leads</td><td>View top qualified leads</td></tr>
+    <tr><td class="cmd">/vipleads</td><td>View VIP members (balance $5k+)</td></tr>
+    <tr><td class="cmd">/sources</td><td>See where members come from (referral, ad, etc.)</td></tr>
+    <tr><td class="cmd">/qualify user_id</td><td>Manually send qualification to a user</td></tr>
+    <tr><td class="cmd">/tag user_id TagName</td><td>Manually tag a member</td></tr>
+  </table>
+
+  <h3>📝 Content</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/post Your message</td><td>Post to channel immediately</td></tr>
+    <tr><td class="cmd">/post schedule 14:00 Your msg</td><td>Schedule a post for later</td></tr>
+    <tr><td class="cmd">/schedule</td><td>View content schedule</td></tr>
+    <tr><td class="cmd">/poll Q? | A | B | C</td><td>Create a poll in the channel</td></tr>
+    <tr><td class="cmd">/challenge "Name" 7</td><td>Start a 7-day trading challenge</td></tr>
+  </table>
+
+  <h3>👥 Referral</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/referral</td><td>Get your personal referral link</td></tr>
+    <tr><td class="cmd">/topreferrers</td><td>Top referrers leaderboard</td></tr>
+  </table>
+
+  <h3>📢 Broadcast</h3>
+  <table class="cmd-table">
+    <tr><th>Command</th><th>What It Does</th></tr>
+    <tr><td class="cmd">/broadcast Your message</td><td>DM ALL members (use sparingly!)</td></tr>
+    <tr><td class="cmd">/help</td><td>Show help</td></tr>
+  </table>
+</div>
+
+<!-- SECTION 7: TROUBLESHOOTING -->
+<div class="section">
+  <h2><span class="step-num">★</span> Troubleshooting</h2>
+
+  <div class="warning-box">
+    <strong>❌ Bot doesn't respond</strong><br>
+    → Check Railway logs for errors<br>
+    → Verify BOT_TOKEN is correct in Railway Variables<br>
+    → Make sure the bot is not stopped in Railway dashboard
+  </div>
+
+  <div class="warning-box">
+    <strong>❌ Bot says "Admin only" for my commands</strong><br>
+    → Your ADMIN_USER_ID is wrong<br>
+    → Get your correct ID from @userinfobot and update Railway Variables<br>
+    → After updating, Railway will auto-restart the bot
+  </div>
+
+  <div class="warning-box">
+    <strong>❌ Bot can't post to channel</strong><br>
+    → Add the bot as an admin of your channel<br>
+    → Give it "Post Messages" and "Edit Messages" permissions<br>
+    → Make sure CHANNEL_USERNAME is set correctly
+  </div>
+
+  <div class="tip">
+    💡 <strong>Need help?</strong> Check Railway's deployment logs for detailed error messages. The logs show exactly what went wrong.
+  </div>
+</div>
+
+<!-- SECTION 8: GROWTH STRATEGY -->
+<div class="section">
+  <h2><span class="step-num">★</span> Growth Strategy</h2>
+
+  <h3>Your $200-500/Month Plan</h3>
+
+  <table class="cmd-table">
+    <tr><th>Strategy</th><th>Budget</th><th>Expected Members</th><th>Quality</th></tr>
+    <tr>
+      <td><strong>Cross-Promotion</strong><br>Partner with 5-10 channels/month</td>
+      <td>$0-50</td>
+      <td>100-300</td>
+      <td>⭐⭐⭐</td>
+    </tr>
+    <tr>
+      <td><strong>Telegram Ads</strong><br>Target trading-related channels</td>
+      <td>$100-200</td>
+      <td>200-500</td>
+      <td>⭐⭐⭐⭐</td>
+    </tr>
+    <tr>
+      <td><strong>Paid Posts in Channels</strong><br>Buy posts in big trading channels</td>
+      <td>$100-200</td>
+      <td>150-400</td>
+      <td>⭐⭐⭐⭐⭐</td>
+    </tr>
+    <tr>
+      <td><strong>Referral Rewards</strong><br>Incentivize members to invite others</td>
+      <td>$0-50</td>
+      <td>50-150</td>
+      <td>⭐⭐⭐</td>
+    </tr>
+  </table>
+
+  <h3>🔄 How to Use the Bot Daily</h3>
+  <ol>
+    <li><strong>Morning:</strong> <code>/deposit 50</code> — Log your daily budget</li>
+    <li><strong>Weekly:</strong> <code>/suggest</code> — Get channel suggestions, copy outreach templates, contact admins</li>
+    <li><strong>After spending:</strong> <code>/spend 20 ChannelName</code> — Log every dollar spent</li>
+    <li><strong>When deal accepted:</strong> <code>/deal accept ChannelName</code> → Bot tracks it</li>
+    <li><strong>Check results:</strong> <code>/stats</code> and <code>/leads</code> — See what's working</li>
+    <li><strong>Evening:</strong> Bot auto-sends daily report at 10PM with full stats</li>
+  </ol>
+
+  <div class="success-box">
+    <strong>🎯 Target: 1,000-2,000 quality members in 90 days</strong><br>
+    With $200-500/month and consistent daily effort (5 min/day), this is achievable!
+  </div>
+</div>
+
+<!-- FILES LIST -->
+<div class="section">
+  <h2><span class="step-num">★</span> Bot Files Overview</h2>
+  <table class="cmd-table">
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td class="cmd">bot.py</td><td>Main bot (800+ lines) — all features</td></tr>
+    <tr><td class="cmd">config.py</td><td>Configuration template</td></tr>
+    <tr><td class="cmd">database.py</td><td>SQLite database manager</td></tr>
+    <tr><td class="cmd">channels.json</td><td>50+ trading channels for cross-promotion</td></tr>
+    <tr><td class="cmd">requirements.txt</td><td>Python dependencies</td></tr>
+    <tr><td class="cmd">railway.json</td><td>Railway deploy configuration</td></tr>
+    <tr><td class="cmd">deploy-guide.html</td><td>This guide — save as PDF!</td></tr>
+  </table>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:40px 0;color:var(--text-dim);">
+  <p style="font-size:1.2rem;color:var(--gold);margin-bottom:8px;">Legacy Trading 🏆</p>
+  <p>Built for automated channel growth • Premium binary options community</p>
+  <p style="margin-top:20px;font-size:0.85rem;">
+    📄 Press <strong>Ctrl+P</strong> → <strong>Save as PDF</strong> to save this guide
+  </p>
+</div>
+
+</div>
+
+</body>
+</html>

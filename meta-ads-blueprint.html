@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Trading — Meta Ads Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --gold: #D4A843;
+    --gold-light: #F0D080;
+    --gold-dark: #B8860B;
+    --bg: #0a0a0f;
+    --card-bg: #111118;
+    --card-border: #1e1e2a;
+    --card-hover: #1a1a28;
+    --text: #e8e0d0;
+    --text-dim: #7a7060;
+    --text-bright: #fff8ec;
+    --success: #4ade80;
+    --warning: #f59e0b;
+    --error: #ef4444;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 60px 20px 50px;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 50px;
+    background: radial-gradient(ellipse at center, rgba(212,168,67,0.06) 0%, transparent 70%);
+  }
+
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 6px 16px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--text-bright);
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+
+  .header h1 span {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header p {
+    color: var(--text-dim);
+    font-size: 1.15rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .header .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .header .stat {
+    text-align: center;
+  }
+
+  .header .stat .num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--gold-light);
+  }
+
+  .header .stat .label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Sections */
+  .section {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    transition: all 0.3s;
+  }
+
+  .section:hover {
+    border-color: rgba(212,168,67,0.2);
+    background: var(--card-hover);
+  }
+
+  .section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-bright);
+    margin-bottom: 12px;
+  }
+
+  .section h2 .emoji {
+    margin-right: 8px;
+  }
+
+  .section h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin: 24px 0 12px;
+  }
+
+  .section h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 18px 0 8px;
+  }
+
+  .section p {
+    color: var(--text);
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .section ul, .section ol {
+    margin: 10px 0 16px 20px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  .section li {
+    margin-bottom: 6px;
+    line-height: 1.7;
+  }
+
+  /* Tables */
+  .table-container {
+    overflow-x: auto;
+    margin: 16px 0 20px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead {
+    background: linear-gradient(135deg, rgba(212,168,67,0.1), rgba(212,168,67,0.05));
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--gold-light);
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(30,30,42,0.5);
+    color: var(--text);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background: rgba(212,168,67,0.03);
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: #0d0d14;
+    border: 1px solid #1a1a28;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    overflow-x: auto;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .inline-code {
+    background: #0d0d14;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    border: 1px solid #1a1a28;
+  }
+
+  /* Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .tip-card {
+    background: #0d0d14;
+    border: 1px solid #1a1a28;
+    border-radius: 10px;
+    padding: 20px;
+    transition: all 0.3s;
+  }
+
+  .tip-card:hover {
+    border-color: rgba(212,168,67,0.2);
+    transform: translateY(-2px);
+  }
+
+  .tip-card .icon {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+  }
+
+  .tip-card h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 6px;
+  }
+
+  .tip-card p {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* Warning box */
+  .warning-box {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+
+  .warning-box .title {
+    font-weight: 700;
+    color: var(--warning);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .warning-box p {
+    color: var(--text);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .success-box {
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+
+  .success-box .title {
+    font-weight: 700;
+    color: var(--success);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .success-box p {
+    color: var(--text);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  /* Ad Copy Template */
+  .ad-template {
+    background: linear-gradient(135deg, rgba(59,130,246,0.05), rgba(168,85,247,0.05));
+    border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 16px 0;
+  }
+
+  .ad-template .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .ad-template .copy {
+    font-style: italic;
+    color: var(--text-bright);
+    line-height: 1.8;
+    font-size: 0.95rem;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    margin: 12px 0;
+  }
+
+  .checklist li {
+    padding: 8px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .checklist .check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: rgba(74,222,128,0.1);
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Budget timeline */
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+    margin: 16px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--gold-dark), var(--gold), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+
+  .timeline-item .day {
+    font-weight: 700;
+    color: var(--gold-light);
+    font-size: 0.85rem;
+  }
+
+  .timeline-item p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--card-border);
+    margin-top: 40px;
+  }
+
+  .footer a {
+    color: var(--gold-dark);
+    text-decoration: none;
+  }
+
+  /* Print styles */
+  @media print {
+    body { padding: 0; background: #fff; color: #000; }
+    .section { break-inside: avoid; border: 1px solid #ddd; background: #fff; }
+    .header { background: none; border-bottom: 2px solid #000; }
+    .header h1 span { -webkit-text-fill-color: initial; color: #000; }
+    .code-block { background: #f5f5f5; color: #000; }
+    .section:hover { background: #fff; border-color: #ddd; }
+    .tip-card { background: #f9f9f9; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="header">
+    <div class="badge">📢 Meta Ads Blueprint</div>
+    <h1>Run Auto-Pilot Ads That Deliver <span>Quality Quotex Traders</span></h1>
+    <p>
+      Complete step-by-step guide to running Facebook &amp; Instagram ads<br>
+      that target, screen, and deliver premium binary options traders to your Telegram channel
+    </p>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="num">$200-500</div>
+        <div class="label">Monthly Budget</div>
+      </div>
+      <div class="stat">
+        <div class="num">$0.80-2.50</div>
+        <div class="label">Cost Per Lead</div>
+      </div>
+      <div class="stat">
+        <div class="num">20-50</div>
+        <div class="label">Quality Members/Day</div>
+      </div>
+      <div class="stat">
+        <div class="num">5-10 min</div>
+        <div class="label">Daily Work</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ COMPLIANCE WARNING ═══ -->
+  <div class="warning-box">
+    <div class="title">⚠️ Important: Meta Policy Compliance</div>
+    <p>
+      Binary options ads are restricted on Meta. <strong>Never</strong> use the words "binary," "options," "Quotex," "get rich," or "guaranteed profit" in ads. Frame everything as <strong>financial education, trading signals, or market analysis</strong>. Use a landing page (bridge page) — never link directly to Telegram from ads. This blueprint follows proven "educational content" strategies that work within Meta's policies.
+    </p>
+  </div>
+
+  <!-- ═══ SECTION 1: SETUP CHECKLIST ═══ -->
+  <div class="section">
+    <div class="section-number">01</div>
+    <h2>📋 Prerequisites — What You Need Before Launching</h2>
+
+    <div class="grid-2">
+      <div class="tip-card">
+        <div class="icon">🤖</div>
+        <h4>Your Telegram Bot Running</h4>
+        <p>Already deployed on Railway. Bot must be running 24/7 so it can welcome &amp; screen new members automatically.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🌐</div>
+        <h4>Landing Page Hosted</h4>
+        <p>Your pre-qualification page (landing-page.html) needs to be live on a domain. Use Vercel, Netlify, or GitHub Pages — all free.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">📊</div>
+        <h4>Facebook Business Manager</h4>
+        <p>Create a Business Manager account. <strong>Verify your business</strong> (submit docs) — this builds trust and reduces account bans.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🎯</div>
+        <h4>Facebook Pixel + CAPI</h4>
+        <p>Set up a Pixel in Business Manager. Configure Conversions API (CAPI) for server-side tracking — this is essential for accurate data.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🔗</div>
+        <h4>Custom Domain</h4>
+        <p>Buy a cheap domain ($10-15/year) for your landing page. Don't use free subdomains — they trigger Meta's spam filters.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">👤</div>
+        <h4>Bot Username Set</h4>
+        <p>Your bot needs a public username (from @BotFather) so the landing page can deep-link users to it via t.me/botname?start=...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 2: TARGET COUNTRIES ═══ -->
+  <div class="section">
+    <div class="section-number">02</div>
+    <h2>🌍 Target Countries — Where to Find Quotex Traders</h2>
+    <p>
+      The best ROI comes from countries where binary options trading is popular and Meta CPMs are low.
+      Focus on these tiers based on your budget:
+    </p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>Countries</th>
+            <th>Budget/Day</th>
+            <th>CPM</th>
+            <th>Cost/Lead</th>
+            <th>Why This Works</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🥇 <strong>Tier 1</strong></td>
+            <td>India, Indonesia, Pakistan, Bangladesh, Egypt</td>
+            <td>$10-20/day</td>
+            <td>$1.50-3.00</td>
+            <td>$0.50-1.50</td>
+            <td>High mobile usage, low CPM, massive trading interest</td>
+          </tr>
+          <tr>
+            <td>🥈 <strong>Tier 2</strong></td>
+            <td>Brazil, Mexico, Turkey, Nigeria, South Africa</td>
+            <td>$10-15/day</td>
+            <td>$3.00-7.00</td>
+            <td>$1.00-2.50</td>
+            <td>Growing trader communities, good purchasing power</td>
+          </tr>
+          <tr>
+            <td>🥉 <strong>Tier 3</strong></td>
+            <td>UAE, Saudi Arabia, Malaysia, Vietnam, Philippines</td>
+            <td>$5-10/day</td>
+            <td>$5.00-10.00</td>
+            <td>$1.50-3.50</td>
+            <td>Higher balance traders, quality leads</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Recommended Budget Allocation ($300/month example)</h3>
+    <ul>
+      <li><strong>India + Indonesia:</strong> $120/month ($4/day) — volume &amp; low cost</li>
+      <li><strong>Brazil + Mexico:</strong> $90/month ($3/day) — quality leads</li>
+      <li><strong>Nigeria + Egypt:</strong> $60/month ($2/day) — growing markets</li>
+      <li><strong>Testing new countries:</strong> $30/month ($1/day) — explore &amp; expand</li>
+    </ul>
+  </div>
+
+  <!-- ═══ SECTION 3: AUDIENCE TARGETING ═══ -->
+  <div class="section">
+    <div class="section-number">03</div>
+    <h2>🎯 Audience Targeting — Finding Real Traders</h2>
+    <p>
+      Meta doesn't let you target "binary options" directly. Instead, target <strong>behaviors and interests</strong> that correlate with trading.
+    </p>
+
+    <h3>Interest-Based Targeting (Ad Set Level)</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Interests to Target</th>
+            <th>Effectiveness</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>📊 Trading Platforms</td>
+            <td>TradingView, MetaTrader 4, MetaTrader 5, eToro, IQ Option</td>
+            <td>⭐⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>📈 Financial Education</td>
+            <td>Forex trading, Day trading, Stock market, Technical analysis, Price action</td>
+            <td>⭐⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>💡 Mindset</td>
+            <td>Passive income, Financial independence, Side hustle, Make money online</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>💰 Investment</td>
+            <td>Cryptocurrency, Bitcoin trading, Stock investing, Options trading</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>🎓 Education Level</td>
+            <td>Target: High school + (broader reach for emerging markets)</td>
+            <td>⭐⭐⭐</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Lookalike Audiences (Advanced)</h3>
+    <ol>
+      <li>Run ads for 2-3 weeks to build a pixel audience</li>
+      <li>Create a Lookalike (1%) based on landing page visitors</li>
+      <li>Create a Lookalike (1-3%) based on Telegram joiners (via CAPI event)</li>
+      <li>Test both against interest targeting — let the data decide</li>
+    </ol>
+
+    <div class="success-box">
+      <div class="title">💡 Pro Tip: Narrow Targeting</div>
+      <p>
+        Layer 2-3 interests together for precision. Example: Target people interested in <strong>TradingView AND Day trading AND Passive income</strong>. This narrows the audience but dramatically increases lead quality.
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 4: AD COPY & CREATIVES ═══ -->
+  <div class="section">
+    <div class="section-number">04</div>
+    <h2>✍️ Ad Copy &amp; Creatives — What Actually Converts</h2>
+    <p>
+      <strong>⚠️ Never mention "binary options," "Quotex," "guaranteed profit," or "get rich."</strong> You'll get banned instantly. 
+      Frame everything as <strong>educational market analysis</strong> and <strong>trading community</strong>.
+    </p>
+
+    <h3>Ad Copy Templates That Work</h3>
+
+    <div class="ad-template">
+      <div class="label">Template 1: The "Strategy" Hook 🔥</div>
+      <div class="copy">
+        "I spent 3 years developing this price-action strategy. Now I share it daily with 500+ traders.<br><br>
+        📊 Daily market breakdowns<br>
+        📈 Support &amp; resistance levels<br>
+        🎯 High-probability setups<br><br>
+        Join our private analysis channel 👇"
+      </div>
+    </div>
+
+    <div class="ad-template">
+      <div class="label">Template 2: The "Community" Hook 👥</div>
+      <div class="copy">
+        "Trading alone? Let's fix that.<br><br>
+        Our community of 500+ traders shares market structure analysis and price action insights every single day.<br><br>
+        📉 Learn to read the charts<br>
+        📊 Get daily market outlooks<br>
+        💬 Discuss strategy with pros<br><br>
+        Free to join. Link below 👇"
+      </div>
+    </div>
+
+    <div class="ad-template">
+      <div class="label">Template 3: The "Consistency" Hook 🎯</div>
+      <div class="copy">
+        "Most traders lose because they have no system.<br><br>
+        We teach a repeatable price-action framework that works across all markets.<br><br>
+        ✅ Entry &amp; exit rules<br>
+        ✅ Risk management framework<br>
+        ✅ Daily live analysis<br><br>
+        500+ traders already inside. Click to join free 👇"
+      </div>
+    </div>
+
+    <h3>Visual Creative Guidelines</h3>
+    <ul>
+      <li><strong>Do use:</strong> Screenshots of charts with analysis, phone showing Telegram UI, person analyzing charts, clean text overlays</li>
+      <li><strong>Don't use:</strong> Luxury cars, stacks of cash, yachts, Lamborghinis, before/after profit claims</li>
+      <li><strong>Best format:</strong> 4:5 video (Instagram/Feed) or 1:1 square — 15-30 seconds</li>
+      <li><strong>Video idea:</strong> Screen recording of a chart with voiceover explaining your analysis technique</li>
+    </ul>
+
+    <div class="warning-box">
+      <div class="title">🚨 Critical: Avoid These Words in Ads</div>
+      <p>
+        binary, options, Quotex, IQ Option, binary options, get rich quick, guaranteed profits, 
+        100% win rate, no risk, double your money, instant profit, trading robot, automated profits
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 5: BUDGET STRUCTURE ═══ -->
+  <div class="section">
+    <div class="section-number">05</div>
+    <h2>💰 Budget Structure — How to Spend Your $200-500/Month</h2>
+
+    <h3>30-Day Scaling Plan</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="day">📅 Days 1-7: Testing Phase ($10/day total)</div>
+        <p>
+          Run 3-4 ad sets with different countries + interest combos. Budget: $2-3/day each.
+          <strong>Goal:</strong> Find which combination gives lowest cost per landing page visit.
+        </p>
+      </div>
+      <div class="timeline-item">
+        <div class="day">📅 Days 8-14: Optimization Phase ($10-15/day)</div>
+        <p>
+          Pause underperformers. Double down on top 2 ad sets. Test 2 new creative variations.
+          <strong>Goal:</strong> Get cost per lead (join) under $2.
+        </p>
+      </div>
+      <div class="timeline-item">
+        <div class="day">📅 Days 15-21: Scaling Phase ($15-25/day)</div>
+        <p>
+          Increase budget by 20% every 48 hours on winners. Create Lookalike audiences.
+          <strong>Goal:</strong> 15-25 quality joins/day.
+        </p>
+      </div>
+      <div class="timeline-item">
+        <div class="day">📅 Days 22-30: Auto-Pilot Phase ($20-30/day)</div>
+        <p>
+          Maintain winners. Test one new country. Let the bot track ROI.
+          <strong>Goal:</strong> Sustainable 20-50 quality members/day.
+        </p>
+      </div>
+    </div>
+
+    <h3>Daily Work (5 Minutes)</h3>
+    <ol>
+      <li>Open Telegram → check your bot's <strong>/stats</strong> and <strong>/budget</strong></li>
+      <li>Log daily deposit: <strong>/deposit $10</strong> (or whatever you're spending that day)</li>
+      <li>Log any ad spending: <strong>/spend $5 India_test</strong></li>
+      <li>Check <strong>/leads</strong> to see who joined — review quality</li>
+      <li>That's it. The bot handles everything else.</li>
+    </ol>
+  </div>
+
+  <!-- ═══ SECTION 6: LANDING PAGE SETUP ═══ -->
+  <div class="section">
+    <div class="section-number">06</div>
+    <h2>🌐 Landing Page — Your Pre-Qualification Funnel</h2>
+    <p>
+      Your landing page (already built at <code>landing-page.html</code>) does 3 critical things:
+    </p>
+
+    <ol>
+      <li><strong>Screens visitors</strong> — 4 questions filter out low-quality leads before they reach Telegram</li>
+      <li><strong>Tracks everything</strong> — UTM parameters, Facebook Pixel, lead score calculation</li>
+      <li><strong>Deep-links to bot</strong> — Qualified users go directly to your bot with encoded data</li>
+    </ol>
+
+    <h3>Setup Steps</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Step</th>
+            <th>Action</th>
+            <th>Where</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Replace <code>TELEGRAM_LINK</code> with your channel invite</td>
+            <td>landing-page.html line ~170</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Replace <code>BOT_USERNAME</code> with your bot's username</td>
+            <td>landing-page.html line ~171</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Uncomment the Facebook Pixel code &amp; add your Pixel ID</td>
+            <td>landing-page.html bottom</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Deploy to Vercel/Netlify/GitHub Pages — all are free</td>
+            <td>Choose a platform</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Buy a domain ($10/year) and connect it</td>
+            <td>Namecheap, GoDaddy</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>Add the domain to Facebook Business Manager</td>
+            <td>Brand Safety > Domains</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>How the Tracking Works</h3>
+    <div class="code-block">
+User clicks FB Ad
+    ↓
+Landing page loads with UTM parameters
+    ↓  
+User answers 4 questions (platform, balance, experience, style)
+    ↓
+Landing page calculates lead score (0-100)
+    ↓
+If qualified (score ≥ 40) → Show Telegram join button
+    ↓
+Button links to: t.me/YourBot?start=ad_{campaign}_{encoded_data}
+    ↓
+Bot receives message → decodes data → tags member → sends welcome
+    ↓
+Bot auto-sends qualification questions → stores in database
+    ↓
+Admin gets VIP alert if balance ≥ $5,000
+    ↓
+📊 Check /stats, /leads, /vipleads anytime
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 7: BOT AD TRACKING COMMANDS ═══ -->
+  <div class="section">
+    <div class="section-number">07</div>
+    <h2>🤖 Bot Commands — Track Ad Performance &amp; ROI</h2>
+    <p>
+      Use these commands inside Telegram to track every dollar you spend on ads:
+    </p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What It Does</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/deposit 20</code></td>
+            <td>Log your daily ad budget deposit</td>
+            <td>/deposit 20</td>
+          </tr>
+          <tr>
+            <td><code>/spend $10 India</code></td>
+            <td>Log ad spend for a specific source/country</td>
+            <td>/spend 10 India_Quotex_Test</td>
+          </tr>
+          <tr>
+            <td><code>/budget</code></td>
+            <td>View today's budget, spending, and remaining</td>
+            <td>/budget</td>
+          </tr>
+          <tr>
+            <td><code>/adlink facebook</code></td>
+            <td>Generate a unique tracking link for FB ads</td>
+            <td>/adlink facebook march_growth</td>
+          </tr>
+          <tr>
+            <td><code>/adlog</code></td>
+            <td>Log ad performance — views, clicks, joins, cost</td>
+            <td>/adlog 5000 200 25 50</td>
+          </tr>
+          <tr>
+            <td><code>/adtrack</code></td>
+            <td>View ad campaign performance dashboard</td>
+            <td>/adtrack</td>
+          </tr>
+          <tr>
+            <td><code>/stats</code></td>
+            <td>Full channel analytics with member breakdown</td>
+            <td>/stats</td>
+          </tr>
+          <tr>
+            <td><code>/leads</code></td>
+            <td>View all qualified leads sorted by score</td>
+            <td>/leads</td>
+          </tr>
+          <tr>
+            <td><code>/vipleads</code></td>
+            <td>View only VIP leads (balance $5k+)</td>
+            <td>/vipleads</td>
+          </tr>
+          <tr>
+            <td><code>/sources</code></td>
+            <td>See which sources deliver the best members</td>
+            <td>/sources</td>
+          </tr>
+          <tr>
+            <td><code>/campaigns</code></td>
+            <td>View all campaigns with ROI</td>
+            <td>/campaigns</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Ad Tracking Link Format</h3>
+    <p>When you run <code>/adlink facebook march_growth</code>, the bot generates:</p>
+    <div class="code-block">
+https://your-landing-page.com/?utm_source=facebook&amp;utm_medium=paid&amp;utm_campaign=march_growth&amp;utm_content=ad1
+
+Use this as your ad destination link in Facebook Ads Manager.
+    </div>
+
+    <p>
+      When a user clicks through and qualifies, the bot automatically:
+    </p>
+    <ul>
+      <li>📝 Tags the member with the campaign name</li>
+      <li>📊 Tracks source = "ad" in the database</li>
+      <li>🟡 Alerts you if they're a VIP (balance $5k+)</li>
+      <li>📈 Updates campaign stats in real-time</li>
+    </ul>
+  </div>
+
+  <!-- ═══ SECTION 8: DAILY OPTIMIZATION ═══ -->
+  <div class="section">
+    <div class="section-number">08</div>
+    <h2>📊 Daily Optimization — Keep Your Ads Profitable</h2>
+
+    <h3>Daily Checklist (5 min)</h3>
+    <ul class="checklist">
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Check /stats</strong> — How many joined? How many qualified? Any VIPs?</span>
+      </li>
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Check /budget</strong> — Did you deposit enough for today's ads?</span>
+      </li>
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Log /deposit</strong> — Add today's budget</span>
+      </li>
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Check /leads</strong> — Review top 5 qualified leads</span>
+      </li>
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Check /vipleads</strong> — Any high-balance members to personally welcome?</span>
+      </li>
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Check /sources</strong> — Which country/interest gives best ROI?</span>
+      </li>
+      <li>
+        <span class="check">✅</span>
+        <span><strong>Pause underperformers</strong> — In FB Ads Manager, pause ad sets with cost/lead &gt; $3</span>
+      </li>
+    </ul>
+
+    <h3>What to Optimize</h3>
+    <div class="grid-2">
+      <div class="tip-card">
+        <div class="icon">📈</div>
+        <h4>Cost Per Lead &gt; $3?</h4>
+        <p>Pause that ad set. Move budget to your best-performing one. Check if the landing page loads fast.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">📉</div>
+        <h4>Low Lead Quality?</h4>
+        <p>Users answering "Other" platform or "Under $500"? Tighter targeting needed. Add more specific interests.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🔄</div>
+        <h4>Creative Fatigue?</h4>
+        <p>Same ad for 7+ days? Refresh the image/video. Small changes (new color, new hook) can revive performance.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🌍</div>
+        <h4>One Country Stalls?</h4>
+        <p>Add a new country from the same tier. Markets naturally saturate — rotate every 2 weeks.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 9: ADVANCED TRACKING ═══ -->
+  <div class="section">
+    <div class="section-number">09</div>
+    <h2>🔬 Advanced Tracking — Know Exactly What Works</h2>
+
+    <h3>Facebook Conversions API (CAPI) Setup</h3>
+    <p>
+      Browser pixels miss ~30% of conversions due to ad-blockers. CAPI sends data server-to-server for 100% accuracy.
+    </p>
+    <ol>
+      <li>Go to Business Manager → Events Manager → Pixel → Settings</li>
+      <li>Generate an <strong>Access Token</strong> for CAPI</li>
+      <li>Use Stape.io (free tier) or a simple Python script to forward events from your landing page to Meta</li>
+      <li>The landing page already fires <code>fbq('track', 'Lead', ...)</code> — CAPI catches what the browser misses</li>
+    </ol>
+
+    <h3>Key Metrics to Track in the Bot</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>What It Tells You</th>
+            <th>Bot Command</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Members Joined</td>
+            <td>Raw volume from ads</td>
+            <td><code>/stats</code></td>
+          </tr>
+          <tr>
+            <td>Qualified %</td>
+            <td>What % pass the screening?</td>
+            <td><code>/stats</code></td>
+          </tr>
+          <tr>
+            <td>VIP Members</td>
+            <td>High-balance traders ($5k+)</td>
+            <td><code>/vipleads</code></td>
+          </tr>
+          <tr>
+            <td>Quotex Users</td>
+            <td>Target platform adoption</td>
+            <td><code>/stats</code></td>
+          </tr>
+          <tr>
+            <td>Cost Per Member</td>
+            <td>$/member from ad spend</td>
+            <td><code>/campaigns</code></td>
+          </tr>
+          <tr>
+            <td>Source Breakdown</td>
+            <td>Which country/campaign works?</td>
+            <td><code>/sources</code></td>
+          </tr>
+          <tr>
+            <td>Avg Lead Score</td>
+            <td>Overall quality trend</td>
+            <td><code>/stats</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 10: SCALING & GROWTH ═══ -->
+  <div class="section">
+    <div class="section-number">10</div>
+    <h2>🚀 Scaling — From 10 to 100 Members/Day</h2>
+
+    <div class="grid-2">
+      <div class="tip-card">
+        <div class="icon">💰</div>
+        <h4>Phase 1: $200/month</h4>
+        <p><strong>10-20 quality members/day</strong><br>
+        2-3 countries, 4-5 ad creatives, basic interest targeting.<br>
+        Manual daily deposit + check /stats.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">📈</div>
+        <h4>Phase 2: $500/month</h4>
+        <p><strong>25-50 quality members/day</strong><br>
+        4-5 countries, 8-10 creatives, Lookalike audiences, CAPI tracking.<br>
+        Bot does daily reports. You check 2x/week.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🔥</div>
+        <h4>Phase 3: $1,000+/month</h4>
+        <p><strong>50-100+ quality members/day</strong><br>
+        6-8 countries, A/B testing, multiple ad accounts, custom audiences.<br>
+        Add cross-promotion + referral system for additional flow.</p>
+      </div>
+      <div class="tip-card">
+        <div class="icon">🤖</div>
+        <h4>Auto-Pilot Mode</h4>
+        <p>Bot auto-optimizes: pauses high-cost ads, shifts budget to winners, generates daily reports. You just deposit weekly and review once a week.</p>
+      </div>
+    </div>
+
+    <h3>When to Scale</h3>
+    <ul>
+      <li><strong>Cost Per Lead &lt; $1.50</strong> → Increase budget by 20% every 48h</li>
+      <li><strong>Lead Quality Score &gt; 60 avg</strong> → Create Lookalike audience from your best leads</li>
+      <li><strong>3+ VIPs/week</strong> → You're attracting the right audience — double down</li>
+      <li><strong>Quotex % &gt; 40%</strong> → Your targeting is working perfectly</li>
+    </ul>
+
+    <div class="success-box">
+      <div class="title">🎯 The Ultimate Goal</div>
+      <p>
+        A fully self-sustaining system: You deposit $200-500/month → the bot tracks everything → 
+        your channel grows with quality Quotex traders → you convert VIPs to your affiliate link → 
+        affiliate commissions cover your ad costs → <strong>FREE GROWTH FOREVER.</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 11: ONE-PAGE CHEAT SHEET ═══ -->
+  <div class="section">
+    <div class="section-number">11</div>
+    <h2>📋 Quick-Start Cheat Sheet — Do This Today</h2>
+
+    <ol>
+      <li><strong>Buy a domain</strong> ($10-15 at Namecheap) — e.g., legacytradingacademy.com</li>
+      <li><strong>Deploy landing page</strong> to Vercel (free) → connect your domain</li>
+      <li><strong>Edit landing-page.html</strong> — set your BOT_USERNAME and TELEGRAM_LINK</li>
+      <li><strong>Create Facebook Pixel</strong> → add Pixel ID to landing page</li>
+      <li><strong>Verify your Business Manager</strong> → submit business docs</li>
+      <li><strong>Set bot config</strong> → fill in config.py with real values</li>
+      <li><strong>Deploy bot</strong> on Railway (follow deploy-guide.html)</li>
+      <li><strong>Deposit first budget</strong> → /deposit 50</li>
+      <li><strong>Create first campaign</strong> → /campaign create "India Test" 100 50</li>
+      <li><strong>Get ad link</strong> → /adlink facebook india_test</li>
+      <li><strong>Create FB ad</strong> → use targeting from Section 3, copy from Section 4</li>
+      <li><strong>Monitor</strong> → check /stats daily, review /leads, optimize per Section 8</li>
+    </ol>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <div class="footer">
+    <p>© 2026 Legacy Trading. All rights reserved.</p>
+    <p>Trading involves risk. This guide is for educational purposes only.</p>
+    <p style="margin-top:8px;">
+      📁 Files referenced: <code>landing-page.html</code> | <code>bot.py</code> | <code>config.py</code> | <code>database.py</code>
+    </p>
+  </div>
+
+</div>
+
+</body>
+</html>

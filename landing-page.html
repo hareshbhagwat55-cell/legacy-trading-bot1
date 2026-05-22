@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Trading — Join Elite Traders</title>
+<style>
+  :root {
+    --gold: #D4A843;
+    --gold-light: #F0D080;
+    --gold-dark: #B8860B;
+    --bg: #0a0a0f;
+    --card-bg: #13131a;
+    --card-border: #2a2a35;
+    --text: #e8e0d0;
+    --text-dim: #908070;
+    --success: #4ade80;
+    --error: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 480px;
+    width: 100%;
+  }
+
+  /* Logo */
+  .logo {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .logo svg {
+    width: 60px;
+    height: 60px;
+  }
+  .logo h1 {
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-top: 8px;
+    letter-spacing: 2px;
+  }
+  .logo p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    transition: all 0.3s;
+  }
+
+  .card h2 {
+    font-size: 1.3rem;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .card .subtitle {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* Steps indicator */
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--card-border);
+    transition: all 0.3s;
+  }
+  .step-dot.active { background: var(--gold); }
+  .step-dot.done { background: var(--success); }
+
+  /* Questions */
+  .question {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .question.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question h3 {
+    font-size: 1.05rem;
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: #1a1a24;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+  }
+  .option-btn:hover {
+    border-color: var(--gold-dark);
+    background: rgba(212,168,67,0.05);
+  }
+  .option-btn.selected {
+    border-color: var(--gold);
+    background: rgba(212,168,67,0.1);
+    color: var(--gold-light);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--card-border);
+    border-radius: 2px;
+    margin-top: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* Result */
+  .result {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+  .result.active { display: block; }
+
+  .result .checkmark {
+    width: 60px;
+    height: 60px;
+    background: rgba(74,222,128,0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+
+  .result h2 {
+    text-align: center;
+  }
+
+  .result .score-display {
+    text-align: center;
+    margin: 16px 0;
+  }
+  .result .score-display .number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .result .score-display .label {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  .result .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .result .info-item {
+    background: #1a1a24;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .result .info-item .label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .result .info-item .value {
+    font-size: 0.9rem;
+    color: var(--gold-light);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 20px;
+    font-family: inherit;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(212,168,67,0.3);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Trust badges */
+  .trust-badges {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+  }
+  .trust-badges span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .footer a { color: var(--gold-dark); text-decoration: none; }
+
+  /* Rejection screen */
+  .rejection {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .rejection.active { display: block; }
+  .rejection .icon { font-size: 48px; text-align: center; margin-bottom: 16px; }
+  .rejection h2 { text-align: center; color: var(--error); }
+  .rejection p { text-align: center; color: var(--text-dim); margin-top: 8px; line-height: 1.5; }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 20px; }
+    .result .info-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Pixel flash guard */
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Logo -->
+  <div class="logo">
+    <svg viewBox="0 0 100 100" fill="none">
+      <path d="M50 5 L90 25 L90 55 C90 75 70 90 50 95 C30 90 10 75 10 55 L10 25 Z" fill="url(#goldGrad)" stroke="#D4A843" stroke-width="2"/>
+      <text x="50" y="55" text-anchor="middle" fill="#000" font-size="28" font-weight="bold" font-family="serif">L</text>
+      <text x="56" y="55" text-anchor="middle" fill="#000" font-size="24" font-weight="bold" font-family="serif">T</text>
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F0D080"/>
+          <stop offset="50%" stop-color="#D4A843"/>
+          <stop offset="100%" stop-color="#B8860B"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <h1>LEGACY TRADING</h1>
+    <p>Premium Binary Options Community</p>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card" id="mainCard">
+
+    <!-- Step indicators -->
+    <div class="steps" id="stepDots">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <!-- QUESTION 1: Platform -->
+    <div class="question active" id="q1">
+      <h3>📊 Which trading platform do you use?</h3>
+      <div class="options">
+        <button class="option-btn" onclick="selectOption(1, 'Quotex')">Quotex</button>
+        <button class="option-btn" onclick="selectOption(1, 'IQ Option')">IQ Option</button>
+        <button class="option-btn" onclick="selectOption(1, 'Olymp Trade')">Olymp Trade</button>
+        <button class="option-btn" onclick="selectOption(1, 'Pocket Option')">Pocket Option</button>
+        <button class="option-btn" onclick="selectOption(1, 'Other')">Other Platform</button>
+      </div>
+    </div>
+
+    <!-- QUESTION 2: Balance -->
+    <div class="question" id="q2">
+      <h3>💰 What's your approximate trading account balance?</h3>
+      <div class="options">
+        <button class="option-btn" onclick="selectOption(2, 'Under $500')">Under $500</button>
+        <button class="option-btn" onclick="selectOption(2, '$500 - $1,000')">$500 - $1,000</button>
+        <button class="option-btn" onclick="selectOption(2, '$1,000 - $5,000')">$1,000 - $5,000</button>
+        <button class="option-btn" onclick="selectOption(2, '$5,000 - $10,000')">$5,000 - $10,000</button>
+        <button class="option-btn" onclick="selectOption(2, '$10,000 - $50,000')">$10,000 - $50,000</button>
+        <button class="option-btn" onclick="selectOption(2, '$50,000+')">$50,000+</button>
+      </div>
+    </div>
+
+    <!-- QUESTION 3: Experience -->
+    <div class="question" id="q3">
+      <h3>🎯 How long have you been trading?</h3>
+      <div class="options">
+        <button class="option-btn" onclick="selectOption(3, 'Beginner (0-3 months)')">Beginner (0-3 months)</button>
+        <button class="option-btn" onclick="selectOption(3, 'Intermediate (3-12 months)')">Intermediate (3-12 months)</button>
+        <button class="option-btn" onclick="selectOption(3, 'Advanced (1-3 years)')">Advanced (1-3 years)</button>
+        <button class="option-btn" onclick="selectOption(3, 'Professional (3+ years)')">Professional (3+ years)</button>
+      </div>
+    </div>
+
+    <!-- QUESTION 4: Trading Style -->
+    <div class="question" id="q4">
+      <h3>🔄 What's your preferred trading style?</h3>
+      <div class="options">
+        <button class="option-btn" onclick="selectOption(4, 'Scalping (1-5 min)')">Scalping (1-5 min)</button>
+        <button class="option-btn" onclick="selectOption(4, 'Short-term (5-30 min)')">Short-term (5-30 min)</button>
+        <button class="option-btn" onclick="selectOption(4, 'Medium-term (30-60 min)')">Medium-term (30-60 min)</button>
+        <button class="option-btn" onclick="selectOption(4, 'Long-term (1hr+)')">Long-term (1hr+)</button>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="result" id="resultScreen">
+      <div class="checkmark">✅</div>
+      <h2>You're Approved!</h2>
+      <div class="score-display">
+        <div class="number" id="leadScore">0</div>
+        <div class="label">Lead Quality Score</div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">Platform</div>
+          <div class="value" id="resultPlatform">—</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Balance</div>
+          <div class="value" id="resultBalance">—</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Experience</div>
+          <div class="value" id="resultExperience">—</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Style</div>
+          <div class="value" id="resultStyle">—</div>
+        </div>
+      </div>
+      <p style="color:var(--text-dim);font-size:0.85rem;text-align:center;line-height:1.5;">
+        You've been pre-approved for our premium trading community.<br>
+        Click below to join instantly!
+      </p>
+      <a class="btn-primary" id="telegramJoinBtn" href="#" target="_blank">
+        📈 Join Legacy Trading Free →
+      </a>
+      <div class="trust-badges">
+        <span>🔒 Free to join</span>
+        <span>👥 500+ members</span>
+        <span>⭐ Daily signals</span>
+      </div>
+    </div>
+
+    <!-- REJECTION SCREEN -->
+    <div class="rejection" id="rejectionScreen">
+      <div class="icon">🔍</div>
+      <h2>Not quite the right fit</h2>
+      <p>
+        Legacy Trading is designed for active traders with funded accounts.<br><br>
+        Build your account first and come back when you're ready to trade with us!<br><br>
+        <span style="color:var(--gold-light);font-size:0.9rem;">
+          💡 Tip: Start with a demo account and practice for 1-2 months
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>© 2026 Legacy Trading. All rights reserved.</p>
+    <p><a href="#">Privacy Policy</a> • <a href="#">Terms of Service</a></p>
+    <p style="margin-top:8px;">Trading involves risk. Only invest what you can afford to lose.</p>
+  </div>
+</div>
+
+<script>
+// ── Configuration ──
+// Replace with your Telegram bot link (with tracking)
+const TELEGRAM_LINK = "https://t.me/+humT7V-e-6YwZDQ9";
+const BOT_USERNAME = "legacy_trading_bot"; // Your bot username (no @)
+
+// ── Facebook Pixel ──
+// Replace XXXXXX with your Facebook Pixel ID
+// const FB_PIXEL_ID = "XXXXXXXXX";
+
+// ── State ──
+let answers = {};
+let currentStep = 0;
+const totalSteps = 4;
+
+// ── UTM Tracking ──
+function getUTMParams() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    source: params.get("utm_source") || "direct",
+    medium: params.get("utm_medium") || "none",
+    campaign: params.get("utm_campaign") || "none",
+    content: params.get("utm_content") || "none",
+    term: params.get("utm_term") || "none",
+  };
+}
+
+// ── Lead Score Calculation ──
+function calculateScore(platform, balance, experience, style) {
+  let score = 0;
+
+  // Platform
+  const p = (platform || "").toLowerCase();
+  if (p.includes("quotex")) score += 25;
+  else if (p.includes("iq option")) score += 20;
+  else if (p.includes("olymp")) score += 20;
+  else if (p.includes("pocket")) score += 15;
+  else score += 10;
+
+  // Balance
+  const b = (balance || "").toLowerCase();
+  if (b.includes("$50,000")) score += 35;
+  else if (b.includes("$10,000")) score += 30;
+  else if (b.includes("$5,000")) score += 25;
+  else if (b.includes("$1,000")) score += 15;
+  else if (b.includes("$500")) score += 10;
+  else if (b.includes("under")) score += 5;
+
+  // Experience
+  const e = (experience || "").toLowerCase();
+  if (e.includes("professional") || e.includes("3+ years")) score += 30;
+  else if (e.includes("advanced") || e.includes("1-3 years")) score += 25;
+  else if (e.includes("intermediate") || e.includes("3-12 months")) score += 15;
+  else if (e.includes("beginner")) score += 5;
+
+  // Style
+  const s = (style || "").toLowerCase();
+  if (s.includes("long-term")) score += 10;
+  else if (s.includes("medium")) score += 8;
+  else if (s.includes("short")) score += 6;
+  else if (s.includes("scalp")) score += 5;
+
+  return Math.min(score, 100);
+}
+
+// ── Qualification Check ──
+function isQualified(platform, balance, experience) {
+  const b = (balance || "").toLowerCase();
+  const p = (platform || "").toLowerCase();
+
+  // Reject if using "Other" platform (not a main trading platform)
+  // Reject if balance under $500
+  if (b.includes("under") && !b.includes("$1,000")) return false;
+  if (b.includes("$500") && !b.includes("$1,000") && !b.includes("$5,000")) return false;
+  if (p === "other") return false;
+
+  return true;
+}
+
+// ── Select Option ──
+function selectOption(step, value) {
+  // Store answer
+  const labels = { 1: "platform", 2: "balance", 3: "experience", 4: "style" };
+  answers[labels[step]] = value;
+
+  // Highlight selected
+  const q = document.getElementById("q" + step);
+  q.querySelectorAll(".option-btn").forEach(btn => {
+    btn.classList.toggle("selected", btn.textContent.trim() === value);
+  });
+
+  // Update progress
+  currentStep = Math.max(currentStep, step);
+  updateProgress();
+
+  // Move to next question or show result
+  if (step < totalSteps) {
+    setTimeout(() => {
+      document.getElementById("q" + step).classList.remove("active");
+      document.getElementById("q" + (step + 1)).classList.add("active");
+      updateDots();
+    }, 300);
+  } else {
+    // All questions answered — show result
+    setTimeout(showResult, 400);
+  }
+}
+
+// ── Update Progress ──
+function updateProgress() {
+  const pct = (currentStep / totalSteps) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+function updateDots() {
+  document.querySelectorAll(".step-dot").forEach((dot, i) => {
+    dot.className = "step-dot";
+    if (i < currentStep) dot.classList.add("done");
+    else if (i === currentStep) dot.classList.add("active");
+  });
+}
+
+// ── Show Result ──
+function showResult() {
+  const { platform, balance, experience, style } = answers;
+  const score = calculateScore(platform, balance, experience, style);
+  const qualified = isQualified(platform, balance, experience);
+
+  // Hide questions
+  document.querySelectorAll(".question").forEach(q => q.classList.remove("active"));
+
+  if (qualified) {
+    // Show result
+    document.getElementById("resultScreen").classList.add("active");
+    document.getElementById("leadScore").textContent = score;
+
+    // Check for VIP
+    const isVIP = (balance || "").includes("$5,000") || (balance || "").includes("$10,000") || (balance || "").includes("$50,000");
+    if (isVIP) {
+      document.querySelector(".result .checkmark").textContent = "🟡";
+      document.querySelector(".result h2").textContent = "🌟 VIP Trader Approved!";
+    }
+
+    document.getElementById("resultPlatform").textContent = platform;
+    document.getElementById("resultBalance").textContent = balance;
+    document.getElementById("resultExperience").textContent = experience;
+    document.getElementById("resultStyle").textContent = style;
+
+    // Build tracking link for Telegram
+    const utm = getUTMParams();
+    const encodedAnswers = encodeURIComponent(JSON.stringify({
+      platform, balance, experience, style, score,
+      utm_source: utm.source,
+      utm_campaign: utm.campaign,
+      utm_medium: utm.medium,
+    }));
+
+    // Create a deep link to the bot with all tracking data
+    const botLink = `https://t.me/${BOT_USERNAME}?start=ad_${utm.campaign || "meta"}_${encodedAnswers.substring(0, 100)}`;
+    document.getElementById("telegramJoinBtn").href = botLink;
+
+    // Fire Facebook Pixel event if configured
+    try {
+      if (typeof fbq !== 'undefined') {
+        fbq('track', 'Lead', {
+          content_name: 'qualified_lead',
+          lead_score: score,
+          platform: platform,
+          balance: balance,
+          campaign: utm.campaign,
+        });
+      }
+    } catch(e) {}
+
+    // Show all dots as done
+    document.querySelectorAll(".step-dot").forEach(d => d.className = "step-dot done");
+
+  } else {
+    // Show rejection
+    document.getElementById("rejectionScreen").classList.add("active");
+
+    // Try to fire pixel for rejected lead
+    try {
+      if (typeof fbq !== 'undefined') {
+        fbq('track', 'Lead', { content_name: 'rejected_lead', reason: 'under_500_or_other_platform' });
+      }
+    } catch(e) {}
+  }
+
+  updateProgress();
+}
+
+// ── Track Page View ──
+document.addEventListener("DOMContentLoaded", () => {
+  const utm = getUTMParams();
+  console.log("📊 Lead source:", utm.source, "| Campaign:", utm.campaign);
+
+  // Fire PageView for Facebook Pixel
+  try {
+    if (typeof fbq !== 'undefined') {
+      fbq('track', 'PageView');
+    }
+  } catch(e) {}
+});
+</script>
+
+<!-- Facebook Pixel Code (uncomment and add your Pixel ID) -->
+<!--
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', 'YOUR_PIXEL_ID_HERE');
+fbq('track', 'PageView');
+</script>
+-->
+</body>
+</html>
